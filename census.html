@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>census</title>
+<style>
+  body { background: #fff; color: #000; font-family: "Courier New", monospace;
+         margin: 12px; font-weight: bold; }
+  .big { font-size: 30px; line-height: 1.25; word-break: break-all; }
+  .id  { font-size: 40px; background: #000; color: #fff; padding: 6px; }
+</style>
+</head>
+<body>
+<div class="id" id="jid">JOB-...</div>
+<div class="big" id="out">LOADING...</div>
+<script>
+var jid = "JOB-" + Math.random().toString(36).slice(2, 10).toUpperCase();
+document.getElementById("jid").textContent = jid;
+function esc(s) { return String(s).replace(/[<>&]/g, ""); }
+function render(lines) {
+  document.getElementById("out").textContent = lines.map(function(l){return l.key + "=" + l.val;}).join(" | ");
+}
+var lines = [
+  ["UA", navigator.userAgent],
+  ["WD", navigator.webdriver],
+  ["HC", navigator.hardwareConcurrency],
+  ["DM", navigator.deviceMemory],
+  ["SCR", screen.width + "x" + screen.height + "x" + screen.colorDepth],
+  ["LANG", (navigator.languages || []).join(",")],
+  ["TZ", Intl.DateTimeFormat().resolvedOptions().timeZone],
+  ["PLAT", navigator.platform],
+  ["T0", Date.now()]
+];
+render(lines);
+try {
+  navigator.userAgentData.getHighEntropyValues(
+    ["fullVersionList","uaFullVersion","platformVersion","architecture","model","bitness","wow64"]
+  ).then(function(v) {
+    lines.push(["FVL", v.fullVersionList.map(function(x){return x.brand+":"+x.version;}).join(";")]);
+    lines.push(["FULLVER", v.uaFullVersion]);
+    lines.push(["PLATV", v.platformVersion]);
+    lines.push(["ARCH", v.architecture + "/" + v.bitness + (v.wow64 ? " wow64" : "")]);
+    render(lines);
+    document.title = "DONE-" + jid;
+  }).catch(function(e){ lines.push(["HE-ERR", e]); render(lines); });
+} catch (e) { lines.push(["HE-NA", "no-uaData"]); render(lines); }
+</script>
+</body>
+</html>
