@@ -1,59 +1,60 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><title>exp2</title>
 <style>body{background:#fff;color:#000;font-family:"Courier New",monospace;font-weight:bold;margin:10px}
-.big{font-size:28px}.id{font-size:38px;background:#000;color:#fff;padding:5px}</style>
+.big{font-size:26px;white-space:pre}.id{font-size:36px;background:#000;color:#fff;padding:5px}</style>
 </head><body>
 <div class="id" id="jid">EXP2-...</div>
-<div class="big" id="s">WARMING...</div>
+<div class="big" id="s"></div>
 <script>
 document.getElementById("jid").textContent = "EXP2-" + Math.random().toString(36).slice(2,8).toUpperCase();
-function st(t){document.getElementById("s").textContent = t}
+var log = [];
+function st(t){ log.push(t); document.getElementById("s").textContent = log.join("\n"); }
 
-// ---- JIT warmup + speedup measurement ----
+// ---- strong JIT warmup: force optimization of a real workload ----
 var t0 = performance.now();
-function add(a,b){return a+b*2}
-var s = 0; for (var i=0;i<300000;i++) s += add(i,3);
-var t1 = performance.now();
-for (var i=0;i<300000;i++) s += add(i,3);
+function f1(a, b) { return (a & 1023) * (b | 0) + (a ^ b); }
+function work(n) { var acc = 0; for (var i = 0; i < n; i++) acc = f1(acc, i); return acc; }
+work(300000);                    // warm
+var t1 = performance.now(); work(3000000);   // measure warm (fast if optimized)
+work(3000000);                   // second big run
 var t2 = performance.now();
-var jit = (t1-t0)/(t2-t1+0.001);
-st("JIT x" + jit.toFixed(1) + " s=" + (s>0));
+work(3000000);
+var t3 = performance.now();
+var jit = (t3 - t2) > 0 ? (t2 - t1) / (t3 - t2) : 0;
+st("JIT x" + jit.toFixed(1));
 
-// ---- Trigger 1: elements-kind / map transition confusion (optimized load) ----
+// ---- T1: map transition + accessor confusion on optimized load ----
 try {
-  function ld(o){ return o.x; }
-  var proto = {x: 1};
-  for (var i=0;i<200000;i++) ld(proto);
-  var victim = {};
-  victim.__proto__ = proto;
-  Object.defineProperty(victim, "x", {get: function(){ return 1.1; }, configurable: true});
-  var r1 = ld(victim);
+  function ld(o) { return o.x; }
+  var o1 = {x: 1};
+  for (var i = 0; i < 3000000; i++) ld(o1);
+  var o2 = {x: 1};
+  Object.defineProperty(o2, "x", {get: function() { return 1.1; }, configurable: true});
+  var r1 = ld(o2);
   st("T1 r=" + r1);
-} catch(e) { st("T1 err " + e.message); }
+} catch (e) { st("T1 err " + e.message); }
 
-// ---- Trigger 2: holey-elements confusion via prototype chain ----
+// ---- T2: holey array hole read via optimized load (prototype NoElements) ----
 try {
-  var arr = [1.1, 2.2, 3.3];
-  Array.prototype[1] = 13.37;
-  function ld2(a, i){ return a[i]; }
-  for (var i=0;i<200000;i++) ld2(arr, i%3);
-  var holey = [1.1, , 3.3];  // hole at index 1
+  var packed = [1.1, 2.2, 3.3, 4.4];
+  function ld2(a, i) { return a[i]; }
+  for (var i = 0; i < 3000000; i++) ld2(packed, i & 3);
+  var holey = [1.1, , 3.3];
   var r2 = ld2(holey, 1);
-  if (r2 !== undefined && r2 !== 13.37) { st("T2 CONFUSED r=" + r2); }
-  else st("T2 r=" + r2);
-} catch(e) { st("T2 err " + e.message); }
+  st("T2 r=" + (r2 === undefined ? "undef" : r2));
+} catch (e) { st("T2 err " + e.message); }
 
-// ---- Trigger 3: detached TypedArray optimized access ----
+// ---- T3: detached TypedArray read through optimized function ----
 try {
   var buf = new ArrayBuffer(0x100);
   var ta = new Float64Array(buf);
-  function rd(a, i){ return a[i]; }
-  for (var i=0;i<200000;i++) rd(ta, 0);
-  var moved = buf.transfer(0x200);
-  var r3 = rd(ta, 0);   // optimized code should have deopted; if not -> confusion
+  function rd(a, i) { return a[i]; }
+  for (var i = 0; i < 3000000; i++) rd(ta, 0);
+  buf.transfer(0x200);
+  var r3 = rd(ta, 0);
   st("T3 r=" + r3);
-} catch(e) { st("T3 err " + e.message); }
+} catch (e) { st("T3 err " + e.message); }
 
-st("DONE jit=x" + jit.toFixed(1));
+st("DONE");
 document.title = "DONE-EXP2";
 </script></body></html>
