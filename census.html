@@ -18,7 +18,7 @@ var jid = "JOB-" + Math.random().toString(36).slice(2, 10).toUpperCase();
 document.getElementById("jid").textContent = jid;
 function esc(s) { return String(s).replace(/[<>&]/g, ""); }
 function render(lines) {
-  document.getElementById("out").textContent = lines.map(function(l){return l.key + "=" + l.val;}).join(" | ");
+  document.getElementById("out").textContent = lines.map(function(l){return l[0] + "=" + l[1];}).join(" | ");
 }
 var lines = [
   ["UA", navigator.userAgent],
