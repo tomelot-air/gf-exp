@@ -46,7 +46,7 @@ function phaseA() {
   // reallocate: old small bucket buffer freed, iterator dangles
   for (let i = 0; i < 120; i++) map.set("z" + i.toString(36), i);
   // phase B: force the cross-origin sheet re-parse NOW (cache hit -> fast)
-  for (let k = 0; k < 6; k++) {
+  for (let k = 0; k < 16; k++) {
     var l = document.createElement("link");
     l.rel = "stylesheet"; l.href = SECRET_URL;
     document.head.appendChild(l);
