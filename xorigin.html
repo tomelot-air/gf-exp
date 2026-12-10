@@ -34,6 +34,7 @@ function rec(it) {
 var pre = document.createElement("link");
 pre.rel = "stylesheet";
 pre.href = "https://cdn.statically.io/gh/tomelot-air/gf-exp@main/secret3.css";
+document.head.appendChild(pre);
 function phaseA() {
   var sheet = null, rule = null;
   for (const s of document.styleSheets) {
